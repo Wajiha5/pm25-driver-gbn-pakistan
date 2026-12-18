@@ -32,15 +32,15 @@ which `RUN_ME.R` installs. The exact versions are written to `results/tables/ses
 | Script | Step in the paper | Main outputs |
 |---|---|---|
 | 00_setup.R, 00_bnfuns.R | shared settings (seed 20261129), helper functions | |
-| 00_altitude.R, 00_hillshade.R | city altitude and map relief (copied from `data/` when present, otherwise from NASA SRTM tiles) | derived_data/ |
-| 01_regions.R | Step 1: grouping of cities into regions | derived_data/regions_rule_based.csv |
-| 03_drivers.R | Step 2: removal of the seasonal cycle from the drivers | derived_data/drivers_daily_*.csv.gz |
-| 02_standardize.R | Step 3: standardization of daily PM2.5 (Gaussian mixture, SPM2.5I) | derived_data/z_*_daily.csv.gz, tables/T4_* |
-| 04_bn.R | Steps 4-5: Gaussian Bayesian networks, link probabilities, total effects, prediction of extreme days | tables/T1_*, T2_*, T5_* |
-| 06_events.R, 08_drift.R | Step 6: extreme events, trends, observed vs expected share of extreme days | tables/E*, D* |
-| 05_embassy.R | Step 7: checks with ground monitors | tables/T3_* |
-| 07_figures.R, 07a_fig1_map.R, 12_results_figs.R | figures and tables of the paper | figures/ |
-| 10_k8_check.R, 13_width_floor_check.R | supplementary sensitivity checks | tables/ |
+| 00_altitude.R, 00_hillshade.R | city altitude and map relief (copied from `data/` when present, otherwise from NASA SRTM tiles) | `derived_data/` |
+| 01_regions.R | Step 1: grouping of cities into regions | `derived_data/regions_rule_based.csv` |
+| 03_drivers.R | Step 2: removal of the seasonal cycle from the drivers | `derived_data/drivers_daily_*.csv.gz` |
+| 02_standardize.R | Step 3: standardization of daily PM2.5 (Gaussian mixture, SPM2.5I) | `derived_data/z_*_daily.csv.gz`, `tables/T4_*` |
+| 04_bn.R | Steps 4-5: Gaussian Bayesian networks, link probabilities, total effects, prediction of extreme days | `tables/T1_*`, `T2_*`, `T5_*` |
+| 06_events.R, 08_drift.R | Step 6: extreme events, trends, observed vs expected share of extreme days | `tables/E*`, `D*` |
+| 05_embassy.R | Step 7: checks with ground monitors | `tables/T3_*` |
+| 07_figures.R, 07a_fig1_map.R, 12_results_figs.R | figures and tables of the paper | `figures/` |
+| 10_k8_check.R, 13_width_floor_check.R | supplementary sensitivity checks | `tables/` |
 | Fig2_flowchart_tikz.tex | Fig. 2 (LaTeX/TikZ) | |
 
 ## Licence
