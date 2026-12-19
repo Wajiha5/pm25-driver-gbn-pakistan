@@ -12,6 +12,22 @@ DER <- file.path(OUT_DIR, "derived_data"); RES <- file.path(OUT_DIR, "tables"); 
 for (d in c(DER, RES, FIG)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 suppressPackageStartupMessages({ library(data.table) })
 NCORES <- if (.Platform$OS.type == "windows") 1L else max(1L, min(4L, parallel::detectCores()))   # mclapply cannot fork on Windows
+# Parallel map (added 19 Dec 2026). Linux/macOS: forked mclapply, as before. Windows cannot fork, so a socket cluster of up to
+# 4 workers (physical cores minus one) is used instead; before this change Windows ran every task on one core.
+# Every task sets its own seed and the workers use the same random number generator, so results do not depend on the number of workers.
+USE_PSOCK <- .Platform$OS.type == "windows" || Sys.getenv("M13_FORCE_PSOCK") == "1"
+NWIN <- local({ nc <- suppressWarnings(parallel::detectCores(logical = FALSE)); if (is.na(nc)) nc <- 2L; max(1L, min(4L, nc - 1L)) })
+.M13_CL <- NULL
+pmap <- function(X, FUN, pkgs = "data.table", mc.set.seed = TRUE, cores = NCORES) {
+  if (!USE_PSOCK) return(parallel::mclapply(X, FUN, mc.cores = cores, mc.set.seed = mc.set.seed))
+  if (NWIN < 2L) return(lapply(X, FUN))
+  if (is.null(.M13_CL)) {
+    cl <- parallel::makeCluster(NWIN); rk <- RNGkind()
+    parallel::clusterCall(cl, function(p, rk) { Sys.setenv(OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1"); RNGkind(rk[1], rk[2], rk[3])
+      for (q in p) suppressPackageStartupMessages(library(q, character.only = TRUE)); invisible(NULL) }, pkgs, rk)
+    parallel::clusterExport(cl, ls(globalenv()), envir = globalenv())
+    .M13_CL <<- cl }
+  parallel::parLapplyLB(.M13_CL, X, FUN) }
 # On Linux/macOS start R with OPENBLAS_NUM_THREADS=1 (RUN_ME.R sets this): multithreaded BLAS inside forked workers spins and slows the bootstrap many times over.
 rd <- function(f) fread(file.path(DATA_DIR, f), showProgress = FALSE)
 # Abramowitz and Stegun (1964, eq. 26.2.23) inverse-normal approximation: the group's own stdn(), vectorised, unchanged maths.

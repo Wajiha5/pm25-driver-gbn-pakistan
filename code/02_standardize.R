@@ -27,7 +27,7 @@ fit_mix <- function(x, K) {      # best of 3 EM starts; K = 1 is the plain norma
   if (K == 1) return(list(lambda = 1, mu = mean(x), sigma = sd(x), loglik = sum(dnorm(x, mean(x), sd(x), log = TRUE))))
   best <- NULL
   ok <- 0L
-  for (r in 1:6) { m <- tryCatch(suppressWarnings(normalmixEM(x, k = K, maxit = 5000, epsilon = 1e-8, verb = FALSE)), error = function(e) NULL)
+  for (r in 1:6) { m <- tryCatch({ mm <- NULL; capture.output(mm <- suppressWarnings(normalmixEM(x, k = K, maxit = 5000, epsilon = 1e-8, verb = FALSE))); mm }, error = function(e) NULL)   # capture.output: keeps the console quiet
     if (!is.null(m) && all(m$sigma >= SIGMA_FLOOR * sd(x))) { ok <- ok + 1L; if (is.null(best) || m$loglik > best$loglik) best <- m }
     if (ok >= 3L) break }
   if (is.null(best)) return(NULL); best[c("lambda", "mu", "sigma", "loglik")] }
@@ -60,7 +60,10 @@ one <- function(key) {
 keys <- CJ(site = nodes$site, month = 1:12)
 PLACES41 <- fread(file.path(DATA_DIR, "places_41_with_cells.csv"))$site; stopifnot(all(nodes$site %in% PLACES41))
 RNGkind("L'Ecuyer-CMRG"); set.seed(SEED)
-res <- mclapply(split(keys, seq_len(nrow(keys))), one, mc.cores = NCORES, mc.set.seed = TRUE)
+res <- list(); t_start <- Sys.time(); SITES <- unique(keys$site)   # one city at a time, its 12 months in parallel, with a progress line
+for (i in seq_along(SITES)) { kk <- keys[site == SITES[i]]
+  res <- c(res, pmap(split(kk, seq_len(nrow(kk))), one, pkgs = c("data.table", "mixtools", "goftest", "MASS")))
+  cat(sprintf("  %s (%s): city %d of %d done, %.1f min so far\n", toupper(SRC), SITES[i], i, length(SITES), as.numeric(difftime(Sys.time(), t_start, units = "mins")))); flush.console() }
 bad <- sapply(res, inherits, "try-error"); if (any(bad)) stop("failed city-months: ", sum(bad))
 GOF <- rbindlist(lapply(res, `[[`, "gof")); Z <- rbindlist(lapply(res, `[[`, "z")); PAR <- rbindlist(lapply(res, `[[`, "par"))
 setorder(Z, site, date); fwrite(Z, file.path(DER, paste0("z_", SRC, "_daily.csv.gz"))); fwrite(PAR, file.path(RES, paste0("T4_mixture_parameters", SUF, ".csv")))

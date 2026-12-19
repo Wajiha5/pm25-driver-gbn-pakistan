@@ -6,9 +6,11 @@
 #             2) open this file in RStudio and click "Source" (or: Rscript code/RUN_ME.R).
 # Outputs go to results/: derived_data/, tables/, figures/ (PDF + 600 dpi PNG), figures/manuscript/
 # (figures under their names in the paper) and tables/sessionInfo.txt. Data files are only read, never changed.
-# Run time on Windows (one core for the bootstrap): about 3 hours; with RUN_CHECKS = TRUE about 1 hour more.
+# Run time: on a 4-core laptop about 5 to 6 hours for the main steps (several workers are used on Windows too); the optional checks
+# (RUN_CHECKS = TRUE) refit every mixture three more times and add several hours. A progress line is printed for each city, and an
+# interrupted run resumes at the first unfinished step (see RESUME below).
 # =====================================================================================================
-RUN_CHECKS <- TRUE   # Supplementary checks: mixture width floor 2%/10% and K up to 8 (about 1 hour)
+RUN_CHECKS <- FALSE  # TRUE adds the supplementary checks (mixture width floor 2%/10%, K up to 8); their results are in Table S1
 
 # ---- 0. Folders ----
 CODE_DIR <- tryCatch(dirname(normalizePath(sys.frame(1)$ofile)), error = function(e) NULL)
@@ -40,11 +42,18 @@ if (RUN_CHECKS) steps <- c(steps, list(c("13_width_floor_check.R"), c("10_k8_che
 steps <- c(steps, list(c("12_results_figs.R")))                                                   # manuscript figures + Table S1 numbers
 Sys.setenv(OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1", M13_SIGMA_FLOOR = "0.05")
 rs <- file.path(R.home("bin"), "Rscript"); t_all <- Sys.time()
-for (s in steps) {
-  cat("\n====", paste(s, collapse = " "), "====\n"); t0 <- Sys.time()
+# Resume (added 19 Dec 2026): each finished step leaves a marker in OUT_DIR/run_progress, and a new run skips those steps.
+# Set RESUME <- FALSE, or delete the run_progress folder, to run everything again from the start.
+RESUME <- TRUE
+DONE_DIR <- file.path(OUT_DIR, "run_progress"); dir.create(DONE_DIR, showWarnings = FALSE, recursive = TRUE)
+for (k in seq_along(steps)) { s <- steps[[k]]
+  mark <- file.path(DONE_DIR, paste0(gsub("[^A-Za-z0-9]+", "_", paste(s, collapse = "_")), ".done"))
+  if (RESUME && file.exists(mark)) { cat("\n==== step", k, "of", length(steps), ":", paste(s, collapse = " "), "==== already done, skipped\n"); next }
+  cat("\n==== step", k, "of", length(steps), ":", paste(s, collapse = " "), "==== started", format(Sys.time(), "%H:%M"), "\n"); flush.console(); t0 <- Sys.time()
   st <- system2(rs, c(shQuote(file.path(CODE_DIR, s[1])), shQuote(DATA_DIR), shQuote(OUT_DIR), s[-1]))
   if (st != 0) stop("Step failed: ", paste(s, collapse = " "), "  (see the messages above)")
-  cat("done in", round(difftime(Sys.time(), t0, units = "mins"), 1), "min\n")
+  writeLines(format(Sys.time()), mark)
+  cat("done in", round(difftime(Sys.time(), t0, units = "mins"), 1), "min\n"); flush.console()
 }
 
 # ---- 3. Figures under their names in the manuscript ----

@@ -36,9 +36,9 @@ xgb_p <- function(tr, te, X) { set.seed(SEED); dtr <- xgb.DMatrix(as.matrix(tr[,
                  data = dtr, nrounds = 300, verbose = 0); predict(m, xgb.DMatrix(as.matrix(te[, ..X]))) }
 boot_bn <- function(tr, V, blockvec, B = 200) {   # block bootstrap: bnlearn hc (Gaussian BIC); link probability to PM and total effects
   trl <- split(tr[, ..V], blockvec); keys <- names(trl); bl <- blacklist_df(V)
-  boot <- mclapply(seq_len(B), function(b) { set.seed(SEED + b); pick <- sample(keys, length(keys), replace = TRUE)
+  boot <- pmap(seq_len(B), function(b) { set.seed(SEED + b); pick <- sample(keys, length(keys), replace = TRUE)
     db <- as.data.frame(rbindlist(trl[pick])); dag <- hc(db, score = "bic-g", blacklist = bl)
-    list(arcs = arcs(dag), te = total_effects(bn.fit(dag, db), V)) }, mc.cores = NCORES, mc.set.seed = FALSE)
+    list(arcs = arcs(dag), te = total_effects(bn.fit(dag, db), V)) }, pkgs = c("data.table", "bnlearn"), mc.set.seed = FALSE)
   D <- setdiff(V, "PM")
   lp <- sapply(D, function(v) mean(sapply(boot, function(o) any(o$arcs[, "from"] == v & o$arcs[, "to"] == "PM"))))
   TE <- do.call(rbind, lapply(boot, `[[`, "te"))[, D, drop = FALSE]
