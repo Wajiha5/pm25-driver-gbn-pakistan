@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Code and data for: Quantifying Regional and Seasonal Effects of Meteorology, Crop Fires and Dust on Daily PM2.5 Using Gaussian Bayesian Networks with a Standardized Index"
+version: "1.0"
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/Wajiha5/pm25-driver-gbn-pakistan"
+authors:
+  - family-names: "Batool Awan"
+    given-names: "Wajiha"
+    affiliation: "University of the Punjab; National University of Singapore"
+  - family-names: "Li"
+    given-names: "Jialiang"
+    affiliation: "National University of Singapore"
+  - family-names: "Ali"
+    given-names: "Zulfiqar"
+    affiliation: "University of the Punjab"
