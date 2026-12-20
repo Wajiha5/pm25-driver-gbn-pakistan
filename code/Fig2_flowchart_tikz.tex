@@ -34,10 +34,10 @@
 \node[box,  minimum width=4.2cm] (pred)  at ( 5.3, -8.4) {Prediction of extreme days\\$\Pr(S_{c,t}\ge 1.28\mid \mathrm{pa}(S))$};
 \node[box,  minimum width=4.2cm] (drift) at (-5.0,-10.25) {Observed vs expected\\$p^{\mathrm{obs}}_{y}-\hat{p}_{y}$};
 \node[box,  minimum width=3.6cm] (gbn)   at ( 0,   -10.25) {Gaussian Bayesian network\\$\hat{p}(e),\ \mathcal{G}_{k,s}$};
-\node[box,  minimum width=4.2cm] (bss)   at ( 5.3, -10.25) {Brier skill score\\vs season, persistence\\and boosting};
-\node[box,  minimum width=3.8cm] (eff)   at ( 0,   -12.1) {Total effects of drivers\\$\tau_{j}$ with 95\% intervals};
-\node[io,   minimum width=3.4cm] (chk)   at ( 5.2, -12.1) {Robustness checks\\ground and NASA CNN};
-\node[term, minimum width=4.6cm] (end)   at ( 0,   -14.3) {Effects of drivers on daily PM2.5\\by region and season};
+\node[box,  minimum width=4.2cm] (bss)   at ( 5.3, -10.6) {Brier skill score\\in unseen years and cities\\vs climatology, persistence\\and boosting};
+\node[box,  minimum width=3.8cm] (eff)   at ( 0,   -12.7) {Total effects of drivers\\$\tau_{j}$ with 95\% intervals};
+\node[io,   minimum width=3.4cm] (chk)   at ( 5.2, -12.7) {Robustness checks: ground,\\NASA CNN, spatial dependence};
+\node[term, minimum width=4.6cm] (end)   at ( 0,   -14.7) {Effects of drivers on daily PM2.5\\by region and season};
 
 % ---- arrows: preparation ----
 \draw[arr] (src) -- (start);
@@ -66,13 +66,13 @@
 \draw[arr] (hex) -- (gbn);
 \draw[arr] (gbn) -- (eff);
 \draw[arr] (pred) -- (bss);
-\draw[side] (gbn.east) .. controls +(1.0,0) and +(-0.9,0) .. node[lab, pos=0.5] {fitted\\network} (pred.west);
+\draw[side] (gbn.east) .. controls +(1.0,0) and +(-0.9,0) .. node[lab, pos=0.4] {fitted\\network} (pred.west);
 \draw[side] (gbn.west) -- (drift.east);
 \draw[side] (chk.west) -- (eff.east);
 
 % ---- everything ends at the research question ----
 \draw[arr] (eff) -- (end);
-\draw[arr] (bss.east) -- ++(0.4,0) |- (end.east);
+\draw[arr] (bss.east) -- ++(0.9,0) |- (end.east);
 \draw[arr] (ev.west) -- ++(-0.4,0) coordinate (L) |- (end.west);
 \draw[ln]  (drift.west) -- (L |- drift.west);
 \node[dot] at (L |- drift.west) {};
