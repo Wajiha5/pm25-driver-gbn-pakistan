@@ -1,6 +1,7 @@
-% Flowchart v2, Manuscript 13 (Methods, Fig. 1). One colour family (purple); change it with the two \colorlet lines.
+% Flowchart of the steps involved in the proposed analysis (Fig. 2 of the manuscript; identical to the TikZ code in main.tex, 20 Dec 2026).
 % Preamble needs: \usepackage{tikz,amsmath,amssymb,bm}
 %                 \usetikzlibrary{shapes.geometric,shapes.misc,shapes.symbols,arrows.meta,calc}
+% In the manuscript it is wrapped in \resizebox{\textwidth}{!}{...}.
 \colorlet{fcfill}{violet!4}
 \colorlet{fcdraw}{violet!55!black!85}
 \begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily\footnotesize, >={Stealth[length=2mm]},
@@ -18,7 +19,6 @@
   lab/.style={font=\sffamily\scriptsize, fill=white, inner sep=1pt},
   dot/.style={circle, fill=black!75, inner sep=0pt, minimum size=3pt}]
 
-% ---- inputs and preparation ----
 \node[io,   minimum width=3.8cm] (src)   at (-5.3, 0)    {PM2.5 data\\CAMS EAC4, NASA CNN, ground};
 \node[term, minimum width=4.2cm] (start) at ( 0,   0)    {Daily PM2.5, 2003--2025\\$x_{c,t},\ c\in\mathcal{C}$};
 \node[io,   minimum width=3.8cm] (drv)   at ( 5.3, 0)    {Driver data\\ERA5, FIRMS, MERRA-2 dust};
@@ -28,8 +28,7 @@
 \node[box,  minimum width=3.8cm] (fit)   at (-5.3,-3.5)  {Fit comparison ($A^2$, $W^2$)\\with gamma and lognormal};
 \node[dec]                    (split) at ( 0,  -6.15) {Training period?\\year $y\le 2018$};
 
-% ---- three branches ----
-\node[box,  minimum width=3.9cm] (ev)    at (-5.7,-8.4) {Extreme events (run theory)\\$D_e,\ M_e,\ V_e$};
+\node[box,  minimum width=3.6cm] (ev)    at (-6.3,-8.4) {Extreme events (run theory)\\$D_e,\ M_e,\ V_e$};
 \node[hexa]                   (hex)   at ( 0,   -8.4) {Region $k$, season $s$\\$k=1,\dots,6;\ s\in\{\mathrm{W},\mathrm{S}\}$};
 \node[box,  minimum width=4.2cm] (pred)  at ( 5.3, -8.4) {Prediction of extreme days\\$\Pr(S_{c,t}\ge 1.28\mid \mathrm{pa}(S))$};
 \node[box,  minimum width=4.2cm] (drift) at (-5.0,-10.25) {Observed vs expected\\$p^{\mathrm{obs}}_{y}-\hat{p}_{y}$};
@@ -39,7 +38,6 @@
 \node[io,   minimum width=3.4cm] (chk)   at ( 5.2, -12.7) {Robustness checks: ground,\\NASA CNN, spatial dependence};
 \node[term, minimum width=4.6cm] (end)   at ( 0,   -14.7) {Effects of drivers on daily PM2.5\\by region and season};
 
-% ---- arrows: preparation ----
 \draw[arr] (src) -- (start);
 \draw[arr] (drv) -- (anom);
 \draw[arr] (start) -- (grp);
@@ -52,7 +50,6 @@
 \node[dot] at (J1) {}; \node[dot] at (J2) {};
 \draw[side] (std.west) -- (fit.east);
 
-% ---- all years branch (left) ----
 \coordinate (B) at (-3.25,-5.0);
 \draw[ln]  (J2) -- (B);
 \draw[arr] (B) -- (B |- drift.north);
@@ -60,7 +57,6 @@
 \node[dot] at (B |- ev.east) {};
 \node[lab] at (-1.55,-4.76) {all years (2003--2025)};
 
-% ---- training and test branches ----
 \draw[arr] (split.south) -- node[lab, right=3pt, pos=0.45] {Yes: training\\(2003--2018)} (hex.north);
 \draw[arr] (split.east) -| node[lab, above, pos=0.3] {No: held-out test\\(2019--2025)} (pred.north);
 \draw[arr] (hex) -- (gbn);
@@ -70,7 +66,6 @@
 \draw[side] (gbn.west) -- (drift.east);
 \draw[side] (chk.west) -- (eff.east);
 
-% ---- everything ends at the research question ----
 \draw[arr] (eff) -- (end);
 \draw[arr] (bss.east) -- ++(0.9,0) |- (end.east);
 \draw[arr] (ev.west) -- ++(-0.4,0) coordinate (L) |- (end.west);
