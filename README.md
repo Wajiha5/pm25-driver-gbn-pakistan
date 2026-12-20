@@ -20,7 +20,7 @@ NASA MERRA-2 CNN PM2.5 product.
 `RUN_ME.R` installs missing packages, runs all steps in the order of the paper and writes every output to `results/`:
 `tables/`, `figures/`, `figures/manuscript/` (figures under their names in the paper), `derived_data/` and
 `tables/sessionInfo.txt` (R and package versions). It stops with the name of the step if anything fails.
-Run time on a Windows laptop: about 3 hours (bootstrap on one core), plus about 1 hour when `RUN_CHECKS = TRUE`.
+Run time on a 4-core laptop: about 5 to 6 hours for the main steps; the optional checks (`RUN_CHECKS = TRUE`) add several hours. A progress line is printed for each city, and an interrupted run resumes at the first unfinished step (set `RESUME <- FALSE` in `RUN_ME.R` to start again from the beginning).
 
 ## Software
 Analyses for the paper were run in R 4.6.2. Main packages: BiDAG (partition MCMC, BGe score), bnlearn (hill climbing,
