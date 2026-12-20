@@ -1,0 +1,79 @@
+% Flowchart v2, Manuscript 13 (Methods, Fig. 1). One colour family (purple); change it with the two \colorlet lines.
+% Preamble needs: \usepackage{tikz,amsmath,amssymb,bm}
+%                 \usetikzlibrary{shapes.geometric,shapes.misc,shapes.symbols,arrows.meta,calc}
+\colorlet{fcfill}{violet!4}
+\colorlet{fcdraw}{violet!55!black!85}
+\begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily\footnotesize, >={Stealth[length=2mm]},
+  every node/.style={align=center, inner sep=2.5pt},
+  box/.style={rectangle, rounded corners=1.5pt, draw=fcdraw, fill=fcfill, line width=0.6pt, minimum height=10mm},
+  term/.style={rounded rectangle, draw=fcdraw, fill=fcfill, line width=0.6pt, minimum height=10mm},
+  io/.style={trapezium, trapezium left angle=72, trapezium right angle=108, trapezium stretches body,
+             draw=fcdraw, fill=fcfill, line width=0.6pt, minimum height=10mm},
+  dec/.style={diamond, aspect=2.3, draw=fcdraw, fill=fcfill, line width=0.6pt, inner sep=0.5pt},
+  hexa/.style={signal, signal to=east and west, signal pointer angle=120, draw=fcdraw, fill=fcfill,
+               line width=0.6pt, minimum height=10mm, inner xsep=6pt},
+  arr/.style={->, line width=0.6pt, draw=black!75},
+  ln/.style={line width=0.6pt, draw=black!75},
+  side/.style={->, dashed, line width=0.6pt, draw=black!70},
+  lab/.style={font=\sffamily\scriptsize, fill=white, inner sep=1pt},
+  dot/.style={circle, fill=black!75, inner sep=0pt, minimum size=3pt}]
+
+% ---- inputs and preparation ----
+\node[io,   minimum width=3.8cm] (src)   at (-5.3, 0)    {PM2.5 data\\CAMS EAC4, NASA CNN, ground};
+\node[term, minimum width=4.2cm] (start) at ( 0,   0)    {Daily PM2.5, 2003--2025\\$x_{c,t},\ c\in\mathcal{C}$};
+\node[io,   minimum width=3.8cm] (drv)   at ( 5.3, 0)    {Driver data\\ERA5, FIRMS, MERRA-2 dust};
+\node[box,  minimum width=4.9cm] (grp)   at ( 0,  -1.75) {Grouping of cities into regions\\$\mathcal{R}_k=\{c\in\mathcal{C}:\boldsymbol{\phi}(c)\in\Theta_k\}$};
+\node[box,  minimum width=4.2cm] (anom)  at ( 5.3,-1.75) {Driver anomalies\\$\tilde{d}_{j,c,t}=(d_{j,c,t}-\bar{d}_{j,c,m})/s_{j,c,m}$};
+\node[box,  minimum width=4.9cm] (std)   at ( 0,  -3.5)  {Standardized PM2.5 Index\\$x_{c,t}\rightarrow G_{c,m}(x_{c,t})\rightarrow S_{c,t}$};
+\node[box,  minimum width=3.8cm] (fit)   at (-5.3,-3.5)  {Fit comparison ($A^2$, $W^2$)\\with gamma and lognormal};
+\node[dec]                    (split) at ( 0,  -6.15) {Training period?\\year $y\le 2018$};
+
+% ---- three branches ----
+\node[box,  minimum width=3.9cm] (ev)    at (-5.7,-8.4) {Extreme events (run theory)\\$D_e,\ M_e,\ V_e$};
+\node[hexa]                   (hex)   at ( 0,   -8.4) {Region $k$, season $s$\\$k=1,\dots,6;\ s\in\{\mathrm{W},\mathrm{S}\}$};
+\node[box,  minimum width=4.2cm] (pred)  at ( 5.3, -8.4) {Prediction of extreme days\\$\Pr(S_{c,t}\ge 1.28\mid \mathrm{pa}(S))$};
+\node[box,  minimum width=4.2cm] (drift) at (-5.0,-10.25) {Observed vs expected\\$p^{\mathrm{obs}}_{y}-\hat{p}_{y}$};
+\node[box,  minimum width=3.6cm] (gbn)   at ( 0,   -10.25) {Gaussian Bayesian network\\$\hat{p}(e),\ \mathcal{G}_{k,s}$};
+\node[box,  minimum width=4.2cm] (bss)   at ( 5.3, -10.6) {Brier skill score\\in unseen years and cities\\vs climatology, persistence\\and boosting};
+\node[box,  minimum width=3.8cm] (eff)   at ( 0,   -12.7) {Total effects of drivers\\$\tau_{j}$ with 95\% intervals};
+\node[io,   minimum width=3.4cm] (chk)   at ( 5.2, -12.7) {Robustness checks: ground,\\NASA CNN, spatial dependence};
+\node[term, minimum width=4.6cm] (end)   at ( 0,   -14.7) {Effects of drivers on daily PM2.5\\by region and season};
+
+% ---- arrows: preparation ----
+\draw[arr] (src) -- (start);
+\draw[arr] (drv) -- (anom);
+\draw[arr] (start) -- (grp);
+\draw[arr] (grp) -- (std);
+\coordinate (J1) at (0,-4.45);
+\coordinate (J2) at (0,-5.0);
+\draw[ln]  (std.south) -- (J1) -- (J2);
+\draw[arr] (J2) -- (split.north);
+\draw[arr] (anom.south) |- (J1);
+\node[dot] at (J1) {}; \node[dot] at (J2) {};
+\draw[side] (std.west) -- (fit.east);
+
+% ---- all years branch (left) ----
+\coordinate (B) at (-3.25,-5.0);
+\draw[ln]  (J2) -- (B);
+\draw[arr] (B) -- (B |- drift.north);
+\draw[arr] (B |- ev.east) -- (ev.east);
+\node[dot] at (B |- ev.east) {};
+\node[lab] at (-1.55,-4.76) {all years (2003--2025)};
+
+% ---- training and test branches ----
+\draw[arr] (split.south) -- node[lab, right=3pt, pos=0.45] {Yes: training\\(2003--2018)} (hex.north);
+\draw[arr] (split.east) -| node[lab, above, pos=0.3] {No: held-out test\\(2019--2025)} (pred.north);
+\draw[arr] (hex) -- (gbn);
+\draw[arr] (gbn) -- (eff);
+\draw[arr] (pred) -- (bss);
+\draw[side] (gbn.east) .. controls +(1.0,0) and +(-0.9,0) .. node[lab, pos=0.4] {fitted\\network} (pred.west);
+\draw[side] (gbn.west) -- (drift.east);
+\draw[side] (chk.west) -- (eff.east);
+
+% ---- everything ends at the research question ----
+\draw[arr] (eff) -- (end);
+\draw[arr] (bss.east) -- ++(0.9,0) |- (end.east);
+\draw[arr] (ev.west) -- ++(-0.4,0) coordinate (L) |- (end.west);
+\draw[ln]  (drift.west) -- (L |- drift.west);
+\node[dot] at (L |- drift.west) {};
+\end{tikzpicture}

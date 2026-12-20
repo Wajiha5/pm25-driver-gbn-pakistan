@@ -20,12 +20,12 @@ NASA MERRA-2 CNN PM2.5 product.
 `RUN_ME.R` installs missing packages, runs all steps in the order of the paper and writes every output to `results/`:
 `tables/`, `figures/`, `figures/manuscript/` (figures under their names in the paper), `derived_data/` and
 `tables/sessionInfo.txt` (R and package versions). It stops with the name of the step if anything fails.
-Run time on a 4-core laptop: about 5 to 6 hours for the main steps; the optional checks (`RUN_CHECKS = TRUE`) add several hours. A progress line is printed for each city, and an interrupted run resumes at the first unfinished step (set `RESUME <- FALSE` in `RUN_ME.R` to start again from the beginning).
+Run time on a Windows laptop: about 3 hours (bootstrap on one core), plus about 1 hour when `RUN_CHECKS = TRUE`.
 
 ## Software
 Analyses for the paper were run in R 4.6.2. Main packages: BiDAG (partition MCMC, BGe score), bnlearn (hill climbing,
 bootstrap, total effects), mixtools (Gaussian mixtures), goftest (Anderson-Darling), trend (Sen's slope, Mann-Kendall,
-Pettitt), xgboost (benchmark), data.table, ggplot2, sf. BiDAG needs the Bioconductor packages graph, RBGL and Rgraphviz,
+Pettitt), xgboost (benchmark), spdep (spatial autocorrelation), data.table, ggplot2, sf. BiDAG needs the Bioconductor packages graph, RBGL and Rgraphviz,
 which `RUN_ME.R` installs. The exact versions are written to `results/tables/sessionInfo.txt`.
 
 ## Scripts, in order
@@ -38,7 +38,10 @@ which `RUN_ME.R` installs. The exact versions are written to `results/tables/ses
 | 02_standardize.R | Step 3: standardization of daily PM2.5 (Gaussian mixture, SPM2.5I) | `derived_data/z_*_daily.csv.gz`, `tables/T4_*` |
 | 04_bn.R | Steps 4-5: Gaussian Bayesian networks, link probabilities, total effects, prediction of extreme days | `tables/T1_*`, `T2_*`, `T5_*` |
 | 06_events.R, 08_drift.R | Step 6: extreme events, trends, observed vs expected share of extreme days | `tables/E*`, `D*` |
+| 14_loco.R | Step 5: leave-one-city-out validation (Table 3, column Unseen city); also saves the network residuals | `tables/T6_*`, `derived_data/gbn_residuals_daily.csv.gz` |
 | 05_embassy.R | Step 7: checks with ground monitors | `tables/T3_*` |
+| 15_moran.R | Step 7: Moran's I, Geary's C and General G of the index and residuals (Table S3) | `tables/T7_*` |
+| 16_spatial_boot.R | Step 7: spatial block bootstrap of the total effects (Table S1) | `tables/T8_*` |
 | 07_figures.R, 07a_fig1_map.R, 12_results_figs.R | figures and tables of the paper | `figures/` |
 | 10_k8_check.R, 13_width_floor_check.R | supplementary sensitivity checks | `tables/` |
 | Fig2_flowchart_tikz.tex | Fig. 2 (LaTeX/TikZ) | |
